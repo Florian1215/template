@@ -12,33 +12,34 @@ Squelette de projet dockerisé :
 ## Démarrer un nouveau projet
 
 1. Sur GitHub : **Use this template** → créer le repo, puis le cloner.
-2. Initialiser :
+2. Initialiser (une seule fois) :
 
    ```sh
-   make init          # = ./scripts/init.sh all
+   ./scripts/init.sh
    make dev           # http://localhost:8080
    ```
 
-`make init` fait trois choses (lançables séparément) :
+`./scripts/init.sh` fait tout d'un coup :
 
-| Commande             | Action                                                                                  |
-|----------------------|-----------------------------------------------------------------------------------------|
-| `make init-env`      | Génère `srcs/.env` : mot de passe DB, `SECRET_KEY` Django, compte admin (nom + mot de passe aléatoires) |
-| `make init-backend`  | Crée le venv `srcs/requirements/api/.venv` et le projet Django (`config`) dans `srcs/requirements/api/django` |
-| `make init-frontend` | Crée le projet Next.js + Tailwind dans `srcs/requirements/frontend` (via `create-next-app@latest`) |
+- génère `srcs/.env` : mot de passe DB, `SECRET_KEY` Django, compte admin (nom + mot de passe aléatoires) ;
+- crée le venv `srcs/requirements/api/.venv` et le projet Django (`config`) dans `srcs/requirements/api/django` ;
+- crée le projet Next.js + Tailwind dans `srcs/requirements/frontend` (via `create-next-app@latest`).
 
-Rien n'est écrasé si ça existe déjà ; ajouter `--force` pour régénérer : `./scripts/init.sh env --force`.
+Une fois terminé avec succès, il **supprime le dossier `scripts/`** (lui-même et les templates) : il ne sert plus.
+Ajouter `--keep` pour le conserver. En cas d'échec, tout ce qu'il a créé est annulé et on peut le relancer.
+Il refuse de tourner si le projet est déjà initialisé.
 
 Variables optionnelles : `PROJECT_NAME=monprojet`, `ADMIN_USERNAME=florian`, `ADMIN_EMAIL=...`, `PYTHON=python3.13`.
 
 ```sh
-ADMIN_USERNAME=florian ./scripts/init.sh env
+ADMIN_USERNAME=florian ./scripts/init.sh
 ```
 
-Les identifiants admin sont affichés à la fin de `init-env` et restent dans `srcs/.env`.
+Les identifiants admin sont affichés à la fin et restent dans `srcs/.env`.
 Le compte est créé au premier démarrage du conteneur `api` (aucune action s'il existe déjà).
 
-> Sur un clone d'un projet déjà initialisé, `make init` ne recrée que ce qui manque (venv, `.env`).
+> Sur un clone d'un projet déjà initialisé : copier `srcs/.env.example` en `srcs/.env` et le remplir,
+> puis `python3 -m venv srcs/requirements/api/.venv && srcs/requirements/api/.venv/bin/pip install -r srcs/requirements/api/init.d/requirements.txt` si besoin du venv.
 
 ## Commandes
 
@@ -66,5 +67,5 @@ cd srcs/requirements/api/django && python manage.py runserver
 
 - Les volumes sont préfixés par `COMPOSE_PROJECT_NAME` : chaque projet a sa propre base.
 - Les dépendances Python sont dans `srcs/requirements/api/init.d/requirements.txt` (utilisées par le venv et l'image).
-- Les templates copiés à l'init (`settings.py`, `urls.py`, `next.config.ts`) sont dans `scripts/templates/`.
+- Les templates copiés à l'init (`settings.py`, `urls.py`, `next.config.ts`) sont dans `scripts/templates/` (supprimés avec le script).
 - En dev, `makemigrations` tourne au démarrage : commitez les migrations générées. En prod, l'API refuse de démarrer s'il en manque.

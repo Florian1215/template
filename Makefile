@@ -12,32 +12,19 @@ export HOST_GID	:=	$(shell id -g)
 ######################################################## FLAGS #########################################################
 COMPOSE		=	docker compose -f $(COMPOSE_F)
 DSHELL		=	/bin/sh
-INIT		=	./scripts/init.sh
 
 ######################################################## RULES #########################################################
 .DEFAULT_GOAL = all
 
 .PHONY: help
 help		:
-			@echo "Setup:   make init | init-env | init-backend | init-frontend"
 			@echo "Run:     make [all|dev|prod|detach|down|logs|exec SERVICE=api|ps]"
 			@echo "Clean:   make clean | fclean | re | vre | prune"
 			@echo "Options: MODE=dev|prod SERVICE=<name> TAIL=<lines>"
 
-################################################### INITIALISATION ####################################################
-.PHONY: init init-env init-backend init-frontend
-init		:
-			$(INIT) all
-init-env	:
-			$(INIT) env
-init-backend:
-			$(INIT) backend
-init-frontend:
-			$(INIT) frontend
-
 ####################################################### DOCKER ########################################################
 .PHONY: all
-all			:	check-env
+all			:
 			$(COMPOSE) up --build $(SERVICE)
 
 .PHONY: dev prod
@@ -46,17 +33,13 @@ dev			:
 prod		:
 			$(MAKE) all MODE=prod
 
-.PHONY: check-env
-check-env	:
-			@test -f $(SRCS_D)/.env || { echo "Missing $(SRCS_D)/.env: run 'make init' (or 'make init-env')"; exit 1; }
-
 CMDS		:=	up build down ps ls images top
 .PHONY: $(CMDS)
 $(CMDS)		:
 			$(COMPOSE) $@ $(SERVICE)
 
 .PHONY: detach
-detach		:	check-env
+detach		:
 			$(COMPOSE) up --build --detach $(SERVICE)
 
 .PHONY: logs

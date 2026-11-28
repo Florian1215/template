@@ -6,11 +6,6 @@ BOLD="\033[001m"
 RESET="\033[000m"
 log() { echo -e "${BOLD}${RED}- $*${RESET}"; }
 
-if [[ ! -f manage.py ]]; then
-    log "No Django project in /code: run 'make init-backend' first"
-    exit 1
-fi
-
 if [[ $MAKEMIGRATIONS = true ]]; then
     log "Making migrations"
     python manage.py makemigrations
