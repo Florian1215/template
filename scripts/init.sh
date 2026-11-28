@@ -137,6 +137,11 @@ init_frontend() {
     # Keep the Docker files of the template, replace everything else
     find "$FRONT_DIR" -mindepth 1 -maxdepth 1 ! -name Dockerfile ! -name .dockerignore -exec rm -rf {} +
     cp -a "$tmp/app/." "$FRONT_DIR/"
+    # The template replaces the generated config: check its Tailwind loader is still installed
+    grep -q '"@tailwindcss/turbopack"' "$FRONT_DIR/package.json" \
+        || { warn "@tailwindcss/turbopack is not installed: create-next-app changed its Tailwind setup," \
+                  "update scripts/templates/next/next.config.ts from the generated config:"
+             cat "$tmp/app/next.config.ts"; }
     cp "$TEMPLATES_DIR/next/next.config.ts" "$FRONT_DIR/next.config.ts"
 
     (cd "$FRONT_DIR" \
