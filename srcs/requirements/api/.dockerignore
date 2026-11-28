@@ -1,0 +1,6 @@
+.venv
+django/media
+django/staticfiles
+**/__pycache__
+**/*.pyc
+.idea

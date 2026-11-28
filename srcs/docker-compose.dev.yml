@@ -1,0 +1,96 @@
+x-api-environment: &api-environment
+  TZ: ${TZ:-Europe/Paris}
+  DEBUG: "True"
+  SERVER_NAME: ${SERVER_NAME:-localhost}
+  CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
+  POSTGRES_DB: ${POSTGRES_DB}
+  POSTGRES_USER: ${POSTGRES_USER}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+  POSTGRES_HOST: db
+  POSTGRES_PORT: 5432
+  SECRET_KEY: ${DJANGO_SECRET_KEY}
+  DJANGO_SUPERUSER_USERNAME: ${DJANGO_SUPERUSER_USERNAME:-}
+  DJANGO_SUPERUSER_EMAIL: ${DJANGO_SUPERUSER_EMAIL:-}
+  DJANGO_SUPERUSER_PASSWORD: ${DJANGO_SUPERUSER_PASSWORD:-}
+
+services:
+  nginx:
+    image: nginx:1.29-alpine
+    restart: unless-stopped
+    ports:
+      - "${NGINX_PORT:-8080}:80"
+    volumes:
+      - ./requirements/nginx/dev:/etc/nginx/conf.d:ro
+    networks:
+      - frontend_network
+    depends_on:
+      - frontend
+      - api
+
+  frontend:
+    build:
+      context: requirements/frontend
+      target: development
+    restart: unless-stopped
+    environment:
+      SERVER_NAME: ${SERVER_NAME:-localhost}
+    expose:
+      - "4200"
+    volumes:
+      - ./requirements/frontend:/app
+      - /app/node_modules
+    networks:
+      - frontend_network
+
+  api:
+    build:
+      context: requirements/api
+      target: development
+      args:
+        UID: ${HOST_UID:-1000}
+        GID: ${HOST_GID:-1000}
+    restart: on-failure
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      <<: *api-environment
+      MAKEMIGRATIONS: "true" # dev only: generated files must be committed
+      MIGRATION: "true"
+      CREATE_SUPERUSER: "true"
+    volumes:
+      - ./requirements/api/django:/code
+    expose:
+      - "8000"
+    networks:
+      - backend_network
+      - frontend_network
+
+  db:
+    image: postgres:17-alpine
+    restart: on-failure
+    environment:
+      TZ: ${TZ:-Europe/Paris}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    # Published on localhost only, for the venv / a DB client
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    networks:
+      - backend_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready --dbname=$$POSTGRES_DB --username=$$POSTGRES_USER"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+networks:
+  backend_network:
+  frontend_network:
+
+# Prefixed with COMPOSE_PROJECT_NAME, so each project gets its own database
+volumes:
+  db-data:

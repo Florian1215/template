@@ -1,0 +1,23 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+**/staticfiles/
+**/django/media/*
+!**/django/media/.gitkeep
+
+# Node
+node_modules/
+.next/
+*.tsbuildinfo
+
+# Tools
+.claude
+.idea/
+.vscode/
+**/.DS_Store
