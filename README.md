@@ -1,60 +1,60 @@
 # Template Django + Next.js + Nginx + PostgreSQL
 
-Squelette de projet dockerisé :
+Dockerized project skeleton:
 
-| Service    | Rôle                                                        | Dossier                       |
+| Service    | Role                                                        | Folder                        |
 |------------|-------------------------------------------------------------|-------------------------------|
-| `nginx`    | Point d'entrée (`:8080`), redirige `/api` `/admin` → Django, le reste → Next.js | `srcs/requirements/nginx`     |
-| `api`      | Django + Django REST Framework (runserver en dev, gunicorn en prod) | `srcs/requirements/api`       |
+| `nginx`    | Entry point (`:8080`), routes `/api` `/admin` → Django, everything else → Next.js | `srcs/requirements/nginx`     |
+| `api`      | Django + Django REST Framework (runserver in dev, gunicorn in prod) | `srcs/requirements/api`       |
 | `frontend` | Next.js (React, TypeScript, Tailwind)                       | `srcs/requirements/frontend`  |
-| `db`       | PostgreSQL 17                                               | volume Docker                 |
+| `db`       | PostgreSQL 17                                               | Docker volume                 |
 
-## Démarrer un nouveau projet
+## Starting a new project
 
-1. Sur GitHub : **Use this template** → créer le repo, puis le cloner.
-2. Initialiser (une seule fois) :
+1. On GitHub: **Use this template** → create the repo, then clone it.
+2. Initialize (once only):
 
    ```sh
    ./scripts/init.sh
    make dev           # http://localhost:8080
    ```
 
-`./scripts/init.sh` fait tout d'un coup :
+`./scripts/init.sh` does everything in one go:
 
-- génère `srcs/.env` : mot de passe DB, `SECRET_KEY` Django, compte admin (nom + mot de passe aléatoires) ;
-- crée le venv `srcs/requirements/api/.venv` et le projet Django (`config`) dans `srcs/requirements/api/django` ;
-- crée le projet Next.js + Tailwind dans `srcs/requirements/frontend` (via `create-next-app@latest`).
+- generates `srcs/.env`: DB password, Django `SECRET_KEY`, admin account (random username + password);
+- creates the venv `srcs/requirements/api/.venv` and the Django project (`config`) in `srcs/requirements/api/django`;
+- creates the Next.js + Tailwind project in `srcs/requirements/frontend` (via `create-next-app@latest`).
 
-Une fois terminé avec succès, il **supprime le dossier `scripts/`** (lui-même et les templates) : il ne sert plus.
-Ajouter `--keep` pour le conserver. En cas d'échec, tout ce qu'il a créé est annulé et on peut le relancer.
-Il refuse de tourner si le projet est déjà initialisé.
+Once it completes successfully, it **deletes the `scripts/` folder** (itself and the templates): it is no longer needed.
+Add `--keep` to keep it. On failure, everything it created is rolled back and it can be run again.
+It refuses to run if the project is already initialized.
 
-Variables optionnelles : `PROJECT_NAME=monprojet`, `ADMIN_USERNAME=florian`, `ADMIN_EMAIL=...`, `PYTHON=python3.13`.
+Optional variables: `PROJECT_NAME=myproject`, `ADMIN_USERNAME=florian`, `ADMIN_EMAIL=...`, `PYTHON=python3.13`.
 
 ```sh
 ADMIN_USERNAME=florian ./scripts/init.sh
 ```
 
-Les identifiants admin sont affichés à la fin et restent dans `srcs/.env`.
-Le compte est créé au premier démarrage du conteneur `api` (aucune action s'il existe déjà).
+The admin credentials are printed at the end and kept in `srcs/.env`.
+The account is created on the first start of the `api` container (no-op if it already exists).
 
-> Sur un clone d'un projet déjà initialisé : copier `srcs/.env.example` en `srcs/.env` et le remplir,
-> puis `python3 -m venv srcs/requirements/api/.venv && srcs/requirements/api/.venv/bin/pip install -r srcs/requirements/api/init.d/requirements.txt` si besoin du venv.
+> On a clone of an already initialized project: copy `srcs/.env.example` to `srcs/.env` and fill it in,
+> then `python3 -m venv srcs/requirements/api/.venv && srcs/requirements/api/.venv/bin/pip install -r srcs/requirements/api/init.d/requirements.txt` if you need the venv.
 
-## Commandes
+## Commands
 
 ```sh
-make dev | make prod       # build + up (MODE=dev par défaut)
-make detach                # en arrière-plan
+make dev | make prod       # build + up (MODE=dev by default)
+make detach                # in the background
 make logs SERVICE=api
-make exec SERVICE=api      # shell dans le conteneur
+make exec SERVICE=api      # shell in the container
 make manage CMD="startapp blog"
-make down | clean | fclean # fclean supprime aussi les volumes (DB comprise)
+make down | clean | fclean # fclean also removes the volumes (DB included)
 ```
 
-## Travailler hors Docker avec le venv
+## Working outside Docker with the venv
 
-La DB est publiée sur `127.0.0.1:5432` en dev :
+The DB is published on `127.0.0.1:5432` in dev:
 
 ```sh
 source srcs/requirements/api/.venv/bin/activate
@@ -65,7 +65,7 @@ cd srcs/requirements/api/django && python manage.py runserver
 
 ## Notes
 
-- Les volumes sont préfixés par `COMPOSE_PROJECT_NAME` : chaque projet a sa propre base.
-- Les dépendances Python sont dans `srcs/requirements/api/init.d/requirements.txt` (utilisées par le venv et l'image).
-- Les templates copiés à l'init (`settings.py`, `urls.py`, `next.config.ts`) sont dans `scripts/templates/` (supprimés avec le script).
-- En dev, `makemigrations` tourne au démarrage : commitez les migrations générées. En prod, l'API refuse de démarrer s'il en manque.
+- Volumes are prefixed with `COMPOSE_PROJECT_NAME`: each project gets its own database.
+- Python dependencies are in `srcs/requirements/api/init.d/requirements.txt` (used by both the venv and the image).
+- The templates copied during init (`settings.py`, `urls.py`, `next.config.ts`) live in `scripts/templates/` (deleted along with the script).
+- In dev, `makemigrations` runs on startup: commit the generated migrations. In prod, the API refuses to start if any are missing.
