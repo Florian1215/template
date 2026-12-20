@@ -4,7 +4,7 @@ Dockerized project skeleton:
 
 | Service    | Role                                                        | Folder                        |
 |------------|-------------------------------------------------------------|-------------------------------|
-| `nginx`    | Entry point (`:8080`), routes `/api` `/admin` → Django, everything else → Next.js | `srcs/requirements/nginx`     |
+| `nginx`    | Entry point (`:8090`), routes `/api` `/admin` → Django, everything else → Next.js | `srcs/requirements/nginx`     |
 | `api`      | Django + Django REST Framework (runserver in dev, gunicorn in prod) | `srcs/requirements/api`       |
 | `frontend` | Next.js (React, TypeScript, Tailwind)                       | `srcs/requirements/frontend`  |
 | `db`       | PostgreSQL 17                                               | Docker volume                 |
@@ -16,8 +16,11 @@ Dockerized project skeleton:
 
    ```sh
    ./scripts/init.sh
-   make dev           # http://localhost:8080
+   make dev           # http://localhost:8090
    ```
+
+The default port is 8090. To run several projects at once, give each its own port in `srcs/.env`
+(`NGINX_PORT` and `SERVER_NAME`): 8091, 8092, etc.
 
 `./scripts/init.sh` does everything in one go:
 
@@ -54,7 +57,7 @@ make down | clean | fclean # fclean also removes the volumes (DB included)
 
 ## Working outside Docker with the venv
 
-The DB is published on `127.0.0.1:5432` in dev:
+The DB is not published on the host. To use the venv, first add `ports: ["127.0.0.1:5432:5432"]` to the `db` service in `srcs/docker-compose.dev.yml`:
 
 ```sh
 source srcs/requirements/api/.venv/bin/activate

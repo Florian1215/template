@@ -18,7 +18,7 @@ services:
     image: nginx:1.29-alpine
     restart: unless-stopped
     ports:
-      - "${NGINX_PORT:-8080}:80"
+      - "${NGINX_PORT:-8090}:80"
     volumes:
       - ./requirements/nginx/dev:/etc/nginx/conf.d:ro
     networks:
@@ -76,9 +76,6 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
       - db-data:/var/lib/postgresql/data
-    # Published on localhost only, for the venv / a DB client
-    ports:
-      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     networks:
       - backend_network
     healthcheck:

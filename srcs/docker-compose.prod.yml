@@ -19,7 +19,7 @@ services:
     image: nginx:1.29-alpine
     restart: unless-stopped
     ports:
-      - "${NGINX_PORT:-8080}:80"
+      - "${NGINX_PORT:-8090}:80"
     volumes:
       - ./requirements/nginx/prod:/etc/nginx/conf.d:ro
       - static-data:/staticfiles:ro
