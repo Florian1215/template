@@ -71,4 +71,6 @@ cd srcs/requirements/api/django && python manage.py runserver
 - Volumes are prefixed with `COMPOSE_PROJECT_NAME`: each project gets its own database.
 - Python dependencies are in `srcs/requirements/api/init.d/requirements.txt` (used by both the venv and the image).
 - The templates copied during init (`settings.py`, `urls.py`, `next.config.ts`) live in `scripts/templates/` (deleted along with the script).
+- API views require a logged-in user by default: set `permission_classes = [AllowAny]` on the public ones.
+- From the browser, call the API with relative URLs (`/api/...`); from Next.js server code, use `http://api:8000/api/...`.
 - In dev, `makemigrations` runs on startup: commit the generated migrations. In prod, the API refuses to start if any are missing.

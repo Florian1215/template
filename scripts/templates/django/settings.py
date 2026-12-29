@@ -18,7 +18,8 @@ DEBUG = environ.get('DEBUG', 'False').lower() == 'true'
 
 # SERVER_NAME: comma separated URLs the site is served from (https://example.com,...)
 SERVER_URLS = [urlsplit(value if '://' in value else f'//{value}') for value in env_list('SERVER_NAME')]
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', *(url.hostname for url in SERVER_URLS if url.hostname)]
+# "api" is the container name, used by Next.js for server-side requests (http://api:8000)
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'api', *(url.hostname for url in SERVER_URLS if url.hostname)]
 CSRF_TRUSTED_ORIGINS = [f'{url.scheme}://{url.netloc}' for url in SERVER_URLS if url.scheme]
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 CORS_ALLOWED_ORIGINS = env_list('CORS_ALLOWED_ORIGINS')
@@ -107,5 +108,9 @@ LOGGING = {
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework.authentication.SessionAuthentication',
+    ],
+    # Private by default: public views must set permission_classes = [AllowAny]
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticated',
     ],
 }
