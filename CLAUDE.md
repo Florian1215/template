@@ -7,10 +7,12 @@ Setup and the full command list are in `README.md`.
 
 ## Hard rules
 
-- **No comments in the code.** Do not write any: no `#`, `//`, `/* */`, JSX comments or docstrings.
-  Use clear names and small functions instead. Explain the reasoning in your reply, not in the file.
-  Only functional directives (`eslint-disable`, `noqa`, shebang) are allowed, when unavoidable.
-  Leave existing comments alone unless you rewrite the code they describe.
+- **Never add a comment to the code.** No `#`, `//`, `/* */`, JSX comments or docstrings.
+  - This holds even where comments still exist: they are being removed, so never imitate them, and never add a new one.
+  - Use clear names and small functions instead. Explain the reasoning in your reply, not in the file.
+  - Before finishing, check your diff: no added line may contain a comment.
+  - Only exceptions: functional directives (`eslint-disable`, `noqa`, shebang) when unavoidable, and the comments already in the `Makefile`,
+    which can stay.
 - **Commit format: `action(where): message`**, on a single line, nothing else.
   - No body, no footer, no `Co-Authored-By`, no mention of Claude or AI, in commits or pull requests.
   - `action`: `feat`, `fix`, `refactor`, `perf`, `style`, `test`, `remove`, `chore`
